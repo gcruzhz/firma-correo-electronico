@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Creador de Firma LAPI</title>
+<style>
+  @font-face { font-family:'ITC Avant Garde Std'; src:url('assets/avantgarde-book.otf'); font-weight:400; }
+  @font-face { font-family:'ITC Avant Garde Std'; src:url('assets/avantgarde-demi.otf'); font-weight:600; }
+  @font-face { font-family:'ITC Avant Garde Std'; src:url('assets/avantgarde-bold.otf'); font-weight:700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'ITC Avant Garde Std','ITC Avant Garde',Arial,sans-serif; background:#f2f5f4; color:#1c2b29; }
+  header { background:#00665E; color:#fff; padding:14px 22px; display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:24px; letter-spacing:.4px; }
+  header span { color:#ffd9b3; font-size:14px; }
+  main { display:flex; gap:20px; padding:20px 22px; align-items:flex-start; }
+  .panel { background:#fff; border-radius:12px; padding:18px; box-shadow:0 2px 10px rgba(0,60,55,.10); }
+  #formulario { width:330px; flex:none; }
+  #formulario label { display:block; font-size:14px; font-weight:600; margin:12px 0 4px; color:#00665E; }
+  #formulario label:first-child { margin-top:0; }
+  #formulario input, #formulario textarea {
+    width:100%; padding:9px 10px; font-size:16px; font-family:inherit;
+    border:1.5px solid #b9cfcb; border-radius:8px; outline:none; resize:none;
+  }
+  #formulario input:focus, #formulario textarea:focus { border-color:#EC7700; }
+  .ayuda { font-size:12.5px; color:#5c716d; margin-top:3px; }
+  #vista { flex:1; min-width:0; }
+  #vista h2, #formulario h2 { margin:0 0 12px; font-size:17px; color:#00665E; }
+  #lienzo { background:#fff; border:1px solid #dde7e5; border-radius:8px; padding:14px; overflow:auto; }
+  #firma { width:800px; margin:0 auto; background:#fff; }
+  .botones { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  button {
+    font-family:inherit; font-size:15.5px; font-weight:600; cursor:pointer;
+    border:0; border-radius:9px; padding:12px 16px; color:#fff; background:#00665E;
+  }
+  button:hover { filter:brightness(1.12); }
+  button:disabled { opacity:.55; cursor:wait; }
+  button.naranja { background:#EC7700; }
+  button.claro { background:#fff; color:#00665E; border:2px solid #00665E; }
+  #mensaje { margin-top:16px; border-radius:9px; padding:13px 15px; font-size:15px; line-height:1.5; display:none; white-space:pre-line; }
+  #mensaje.ok { display:block; background:#e6f4f1; border:1.5px solid #00665E; }
+  #mensaje.error { display:block; background:#fdeee2; border:1.5px solid #EC7700; }
+  footer { padding:0 22px 18px; font-size:13px; color:#5c716d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Creador de Firma LAPI</h1>
+  <span>Firma institucional de correo · lapi.com.mx</span>
+</header>
+<main>
+  <section class="panel" id="formulario">
+    <h2>Tus datos</h2>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" autocomplete="given-name" placeholder="Ej. Adriana">
+    <label for="apellido">Primer apellido</label>
+    <input id="apellido" autocomplete="family-name" placeholder="Ej. Alarcón">
+    <div class="ayuda">Solo el primer apellido, como pide el diseño aprobado.</div>
+    <label for="puesto">Puesto</label>
+    <textarea id="puesto" rows="2" placeholder="Ej. Gerente de Marca&#10;y Producción Creativa"></textarea>
+    <div class="ayuda">Puedes escribirlo en dos líneas con Enter.</div>
+    <label for="telefono">Teléfono</label>
+    <input id="telefono" autocomplete="tel" placeholder="Ej. 55 12 34 56 78">
+    <div class="ayuda">Se muestra en grupos de dos dígitos: 55 12 34 56 78.</div>
+    <label for="correo">Correo institucional</label>
+    <input id="correo" autocomplete="email" placeholder="Ej. adriana.alarcon@lapi.com.mx">
+  </section>
+
+  <section class="panel" id="vista">
+    <h2>Vista previa de tu firma</h2>
+    <div id="lienzo"><div id="firma"></div></div>
+    <div class="botones">
+      <button id="btn-instalar">Instalar en Outlook clásico</button>
+      <button id="btn-copiar" class="naranja">Copiar para Outlook web / nuevo Outlook</button>
+      <button id="btn-zip" class="claro">Descargar firma (ZIP)</button>
+      <button id="btn-png" class="claro">Descargar PNG</button>
+    </div>
+    <div id="mensaje" role="status"></div>
+  </section>
+</main>
+<footer>
+  Tus datos se recuerdan solo en esta computadora. La firma usa la tipografía ITC Avant Garde
+  del diseño aprobado; quien reciba el correo y no la tenga instalada verá una letra parecida.
+  <div style="text-align:right;margin-top:6px;">© Gerardo Cruz Hernandez</div>
+</footer>
+
+<script src="firma.js"></script>
+<script>
+(function () {
+  'use strict';
+  var F = window.FirmaLapi;
+  var campos = ['nombre', 'apellido', 'puesto', 'telefono', 'correo'];
+  var els = {};
+  campos.forEach(function (c) { els[c] = document.getElementById(c); });
+  var firmaEl = document.getElementById('firma');
+  var mensaje = document.getElementById('mensaje');
+
+  function datos() {
+    var d = {};
+    campos.forEach(function (c) { d[c] = els[c].value; });
+    return d;
+  }
+
+  function mostrar(texto, esError) {
+    mensaje.textContent = texto;
+    mensaje.className = esError ? 'error' : 'ok';
+  }
+
+  function pintar() {
+    var d = datos();
+    firmaEl.innerHTML = F.firmaHtml(d, function (n) { return 'assets/' + n; });
+    try { localStorage.setItem('firma-lapi-datos', JSON.stringify(d)); } catch (e) {}
+  }
+
+  // Restaurar últimos datos
+  try {
+    var guardados = JSON.parse(localStorage.getItem('firma-lapi-datos') || 'null');
+    if (guardados) campos.forEach(function (c) { if (guardados[c]) els[c].value = guardados[c]; });
+  } catch (e) {}
+  campos.forEach(function (c) { els[c].addEventListener('input', pintar); });
+  // Teléfono de 10 dígitos: el campo mismo se espacia en pares al completar.
+  els.telefono.addEventListener('input', function () {
+    var formateado = F.formatearTelefono(els.telefono.value);
+    if (formateado !== els.telefono.value) {
+      els.telefono.value = formateado;
+      pintar();
+    }
+  });
+  els.telefono.addEventListener('blur', function () {
+    els.telefono.value = F.formatearTelefono(els.telefono.value);
+    pintar();
+  });
+  els.telefono.value = F.formatearTelefono(els.telefono.value);
+  pintar();
+
+  function validarOReportar() {
+    var errores = F.validar(datos());
+    if (errores.length) {
+      mostrar('Revisa tus datos:\n• ' + errores.join('\n• '), true);
+      return false;
+    }
+    return true;
+  }
+
+  function ocupado(btn, fn) {
+    btn.disabled = true;
+    Promise.resolve().then(fn).catch(function (e) {
+      mostrar('Algo salió mal: ' + (e && e.message ? e.message : e) +
+        '\nSi sigue fallando, usa «Descargar firma (ZIP)» y sigue las instrucciones del paquete.', true);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  document.getElementById('btn-instalar').addEventListener('click', function () {
+    if (!validarOReportar()) return;
+    var btn = this;
+    ocupado(btn, function () {
+      var d = datos();
+      var html = F.documentoHtml(d, function (n) { return 'Firma%20LAPI_files/' + n; }, { outlook: true });
+      return window.FirmaApp.instalar(html, F.firmaTxt(d)).then(function (ruta) {
+        mostrar('✅ Firma instalada en Outlook clásico.\n' +
+          'Cierra Outlook por completo y vuelve a abrirlo. Luego ve a Archivo > Opciones > ' +
+          'Correo > Firmas y elige «Firma LAPI» como predeterminada para mensajes nuevos ' +
+          'y para respuestas o reenvíos.\n' +
+          'Envíate un correo de prueba y confirma que se ven el logo, los iconos, el ' +
+          'Lapicito, la curva y los distintivos sobre fondo blanco.\n' +
+          'Quedó guardada en: ' + ruta, false);
+      });
+    });
+  });
+
+  function dataUrls() {
+    var mapa = {};
+    return Promise.all(F.RECURSOS.map(function (n) {
+      return fetch('assets/' + n).then(function (r) { return r.blob(); }).then(function (b) {
+        return new Promise(function (resolve) {
+          var lector = new FileReader();
+          lector.onload = function () { mapa[n] = lector.result; resolve(); };
+          lector.readAsDataURL(b);
+        });
+      });
+    })).then(function () { return mapa; });
+  }
+
+  document.getElementById('btn-copiar').addEventListener('click', function () {
+    if (!validarOReportar()) return;
+    var btn = this;
+    ocupado(btn, function () {
+      var d = datos();
+      return dataUrls().then(function (mapa) {
+        var html = F.firmaHtml(d, function (n) { return mapa[n]; });
+        return window.FirmaApp.copiar(html, F.firmaTxt(d));
+      }).then(function () {
+        mostrar('✅ Firma copiada. Ahora pégala en Outlook:\n' +
+          '1. Abre Configuración ⚙️ > Correo > Redactar y responder.\n' +
+          '2. En «Firma de correo electrónico» crea una firma nueva y pega con Ctrl+V.\n' +
+          '3. Ponle nombre, elígela como predeterminada y guarda.', false);
+      });
+    });
+  });
+
+  document.getElementById('btn-zip').addEventListener('click', function () {
+    if (!validarOReportar()) return;
+    var btn = this;
+    ocupado(btn, function () {
+      var d = datos();
+      var html = F.documentoHtml(d, function (n) { return 'imagenes/' + n; });
+      return window.FirmaApp.descargarZip(html, F.firmaTxt(d), F.INSTRUCCIONES).then(function (ruta) {
+        if (!ruta) { mostrar('Descarga cancelada.', false); return; }
+        mostrar('✅ Firma descargada en: ' + ruta + '\n' +
+          'El ZIP trae firma.html, la carpeta imagenes, firma.txt e instrucciones.txt. ' +
+          'Ábrelo y sigue las instrucciones para Outlook clásico, web o nuevo Outlook.', false);
+      });
+    });
+  });
+
+  document.getElementById('btn-png').addEventListener('click', function () {
+    if (!validarOReportar()) return;
+    var btn = this;
+    ocupado(btn, function () {
+      firmaEl.scrollIntoView({ block: 'center' });
+      return new Promise(function (r) { setTimeout(r, 350); }).then(function () {
+        var r = firmaEl.getBoundingClientRect();
+        return window.FirmaApp.descargarPng({
+          x: Math.round(r.x), y: Math.round(r.y),
+          width: Math.round(r.width), height: Math.round(r.height),
+        });
+      }).then(function (ruta) {
+        if (!ruta) { mostrar('Descarga cancelada.', false); return; }
+        mostrar('✅ Imagen de tu firma guardada en: ' + ruta, false);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

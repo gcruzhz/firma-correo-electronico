@@ -1,0 +1,43 @@
+{
+  "author": "Gerardo Cruz Hernandez",
+  "build": {
+    "appId": "mx.gerardo.firmalapi.desktop",
+    "copyright": "© Gerardo Cruz Hernandez",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "www/**/*"
+    ],
+    "portable": {
+      "artifactName": "Creador de Firma LAPI ${version}.exe"
+    },
+    "productName": "Creador de Firma LAPI",
+    "win": {
+      "artifactName": "Creador de Firma LAPI ${version}.exe",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "description": "Creador de Firma LAPI: genera la firma institucional de correo (diseño aprobado 2027, ITC Avant Garde) y la instala en Outlook clásico, la copia para Outlook web/nuevo Outlook o la descarga en ZIP/PNG.",
+  "devDependencies": {
+    "electron": "38.8.6",
+    "electron-builder": "26.18.0"
+  },
+  "homepage": "https://github.com/gcruzhz",
+  "license": "ISC",
+  "main": "main.js",
+  "name": "firma-lapi-app",
+  "scripts": {
+    "build:win": "electron-builder --win portable",
+    "start": "electron .",
+    "test": "node test/test-firma.js"
+  },
+  "version": "1.0.4"
+}

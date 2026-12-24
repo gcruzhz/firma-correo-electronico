@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Recursos institucionales de Lapi: no se suben al repo
+www/assets/*.png
+www/assets/*.gif
+www/assets/*.otf
+build/icon.png
