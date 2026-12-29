@@ -3,7 +3,7 @@
 Programa para que cada usuario cree su firma de correo institucional de LAPI
 (diseño aprobado 2027) sin depender de que alguien se la arme a mano.
 
-**Versión actual: 1.2.3**
+**Versión actual: 1.2.4**
 
 © Gerardo Cruz Hernandez
 
@@ -66,9 +66,13 @@ instrucciones, nunca dentro de la firma.
 
 ## Notas de versión
 
+- **1.2.4** — Corrección al instalar en Outlook clásico: el programa no
+  encontraba el perfil de Outlook (ruta del registro `HKCU` frente a
+  `HKEY_CURRENT_USER`) y no dejaba la firma como predeterminada. 32/32
+  pruebas del generador e instalador; re-prueba en Windows real pendiente.
 - **1.2.3** — Casilla «Dejar como firma predeterminada» (marcada por defecto)
   al instalar en Outlook clásico, con respaldo previo y aviso si Outlook está
-  abierto. Prueba en Windows real pendiente.
+  abierto.
 - **1.2.2** — El teléfono en pares se mantiene con espacios duros en vista
   previa, instalación, copia y ZIP.
 - **1.2.1** — Programa más ligero y arranque más rápido en Windows (se
